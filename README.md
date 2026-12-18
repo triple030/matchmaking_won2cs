@@ -24,7 +24,7 @@ Players join CT or T, type `rdy`, and the plugin runs the match without an admin
 
 - HLDS 3.1.1.1, ReHLDS, or reHLDSWON
 - Counter-Strike 1.6, 1.5, 1.4, 1.3, 1.1, 1.0, Beta 7.1, or Beta 6.1
-- Metamod-r or Metamod-P (or a custom Half-Life 1.0.x.x SDK Metamod build for CS Beta 6.1)
+- Metamod-r or Metamod-P (or [csbeta61-metamod-amxx](https://github.com/triple030/csbeta61-metamod-amxx) for CS Beta 6.1)
 - AMX Mod X 1.8.1+ or 1.10 with modules: `cstrike`, `csx`, `engine`, `fakemeta`, `fun`, `hamsandwich`
 - YaPB 4.x (optional, only for `mm_yapb 1`)
 
@@ -35,12 +35,12 @@ Players join CT or T, type `rdy`, and the plugin runs the match without an admin
 | CS 1.6 | Metamod-r 1.3 + AMX Mod X 1.10 (or 1.8.1) | Native bomb clock auto-detected |
 | CS 1.5, CS 1.4 | Metamod-r 1.3 + AMX Mod X 1.8.1 | Stock Linux `cstrike_amxx_i386.so` crashes on `UseBotArgs`, apply the 1-byte patch below or use `docker-rehldswon` |
 | CS 1.3, CS 1.1, CS 1.0, CS Beta 7.1 | Metamod-r 1.3 + AMX Mod X 1.8.1 + `hamdata.ini` `base 0x88` + custom shifted-offset `cstrike` module | Player private-data offsets are shifted `-28` bytes vs CS 1.5/1.6. Missing `mp_buytime` / `mp_startmoney` and `TextMsg` round events are handled automatically |
-| CS Beta 6.1 | Half-Life 1.0.x.x engine (`hl10-mods`) + custom SDK 1.0 Metamod (`metamod-sdk10`) + custom AMX Mod X (`amxx61`) | Freeze clamp (`<= 15 s`), whole-minute `mp_roundtime`, and `mp_chasecam` handled automatically |
+| CS Beta 6.1 | Half-Life 1.0.x.x engine (`hl10-mods`) + [csbeta61-metamod-amxx](https://github.com/triple030/csbeta61-metamod-amxx) (`metamod-sdk10` + `amxx61`) | Freeze clamp (`<= 15 s`), whole-minute `mp_roundtime`, and `mp_chasecam` handled automatically |
 
 CS 1.6, CS 1.5, and CS 1.4 run on Metamod-r and AMX Mod X releases (with the 1-byte Linux module patch below for CS 1.5 and 1.4). Older versions need custom addon builds because of game DLL differences:
 
 - CS 1.3, 1.1, 1.0, and Beta 7.1 have player private-data offsets shifted by `-28` bytes compared to CS 1.5/1.6. AMX Mod X 1.8.1 loads after setting `base 0x88` in `addons/amxmodx/configs/hamdata.ini` for `hamsandwich` and replacing `cstrike_amxx_i386.so` with a build compiled for those shifted offsets.
-- CS Beta 6.1 uses the Half-Life 1.0.x.x game DLL ABI, so Metamod-r and AMX Mod X 1.8.1 cannot load on it. It requires a Half-Life 1.0.x.x engine build together with custom SDK 1.0 builds of Metamod (`metamod-sdk10`) and AMX Mod X (`amxx61`), which expose `amx_layer61` so the plugin enables its Beta 6.1 workarounds automatically.
+- CS Beta 6.1 uses the Half-Life 1.0.x.x game DLL ABI, so Metamod-r and AMX Mod X 1.8.1 cannot load on it. It requires a Half-Life 1.0.x.x engine build together with [csbeta61-metamod-amxx](https://github.com/triple030/csbeta61-metamod-amxx) (`metamod-sdk10` and `amxx61`), which exposes `amx_layer61` so the plugin enables its Beta 6.1 workarounds automatically.
 
 ## Install
 
