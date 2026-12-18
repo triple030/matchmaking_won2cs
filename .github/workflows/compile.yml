@@ -1,0 +1,90 @@
+name: Compile AMXX Plugin
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install 32-bit runtime libraries
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
+            libc6:i386 \
+            libstdc++6:i386
+
+      - name: Fetch AMX Mod X 1.8.1 compiler
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/amxx
+          curl -fsSL --retry 3 --retry-delay 2 \
+            "https://downloads.sourceforge.net/project/amxmodx/AMX%20Mod%20X%20Base/1.8.1/amxmodx-1.8.1-base.tar.gz" \
+            -o /tmp/amxx-base.tar.gz
+          echo "90988646a722a11deb73eeeb4c7ff0b955492df36a5884532f683df9338eb128  /tmp/amxx-base.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/amxx-base.tar.gz -C /tmp/amxx addons/amxmodx/scripting
+          chmod +x /tmp/amxx/addons/amxmodx/scripting/amxxpc
+
+      - name: Compile and verify matchmaking_won2cs.sma
+        run: |
+          set -euo pipefail
+          SCRIPTING=/tmp/amxx/addons/amxmodx/scripting
+          OUT=/tmp/matchmaking_won2cs.amxx
+          LOG=/tmp/compile.log
+
+          LD_LIBRARY_PATH="${SCRIPTING}" "${SCRIPTING}/amxxpc" \
+            "-i${SCRIPTING}/include" \
+            "-iaddons/amxmodx/scripting" \
+            "addons/amxmodx/scripting/matchmaking_won2cs.sma" \
+            "-o${OUT}" 2>&1 | tee "${LOG}"
+
+          grep -qx "Done." "${LOG}"
+          if grep -Eiq '(warning|error|fatal error) [0-9]+:|failed to instantiate|compilation aborted|could not locate' "${LOG}"; then
+            echo "Compiler reported warnings or errors." >&2
+            exit 1
+          fi
+          test -s "${OUT}"
+
+          python3 - "${OUT}" "addons/amxmodx/plugins/matchmaking_won2cs.amxx" <<'PY'
+          import hashlib
+          import struct
+          import sys
+          import zlib
+
+          def amx_bytecode_sections(path):
+              with open(path, "rb") as f:
+                  data = f.read()
+              magic, version, count = struct.unpack_from("<IHB", data, 0)
+              assert magic == 0x414D5858, f"{path}: invalid AMXX magic {hex(magic)}"
+              assert count >= 1, f"{path}: no AMXX sections"
+              sections = []
+              pos = 7
+              for _ in range(count):
+                  cellsize, disksize, imagesize, memsize, offs = struct.unpack_from("<BIIII", data, pos)
+                  pos += 17
+                  raw = zlib.decompress(data[offs:offs + disksize])
+                  assert len(raw) == imagesize, f"{path}: decompressed size mismatch"
+                  (amx_size,) = struct.unpack_from("<I", raw, 0)
+                  assert 0 < amx_size <= len(raw), f"{path}: invalid AMX header size"
+                  digest = hashlib.sha256(raw[:amx_size]).hexdigest()
+                  sections.append((cellsize, memsize, amx_size, digest))
+              return version, sections
+
+          built = amx_bytecode_sections(sys.argv[1])
+          committed = amx_bytecode_sections(sys.argv[2])
+          if built != committed:
+              print("Compiled AMX bytecode does not match committed binary.", file=sys.stderr)
+              print(f"  built:     {built}", file=sys.stderr)
+              print(f"  committed: {committed}", file=sys.stderr)
+              sys.exit(1)
+          print(f"OK: {sys.argv[2]} matches compiled bytecode ({len(built[1])} sections)")
+          PY

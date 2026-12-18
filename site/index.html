@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>matchmaking_won2cs - Counter-Strike 1.6 to Beta 6.1</title>
+  <meta name="description" content="Matchmaking, PUG, and mix plugin for Counter-Strike 1.6 down to CS Beta 6.1. One AMX Mod X 1.8.1 binary runs on AMX Mod X 1.8.1 and 1.10.">
+  <link rel="icon" type="image/png" href="assets/icon.png">
+  <link rel="icon" href="assets/favicon.png" type="image/png" sizes="64x64">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body id="top">
+  <div class="page">
+    <div class="header">
+      <p class="logo">
+        <img src="assets/logo.png" alt="matchmaking_won2cs" width="1574" height="389">
+      </p>
+      <p class="subtitle">
+        <b>Matchmaking / PUG / Mix plugin for Counter-Strike 1.6 to CS Beta 6.1</b><br>
+        v0.8.1 by triple (GPL-3.0)
+      </p>
+      <p class="nav">
+        <a href="#screenshots">Screenshots</a> |
+        <a href="#features">Features</a> |
+        <a href="#compatibility">Compatibility</a> |
+        <a href="#install">Install</a> |
+        <a href="#commands">Commands</a> |
+        <a href="#config">Config</a> |
+        <a href="https://github.com/triple030/matchmaking_won2cs/releases">Releases</a> |
+        <a href="https://github.com/triple030/matchmaking_won2cs">GitHub</a>
+      </p>
+    </div>
+
+    <hr>
+
+    <p>
+      Players join CT or T and type <code>rdy</code>.
+      The plugin runs warmup, voting, auto-teamswitching, overtime, and demo recording without an admin.
+      One precompiled AMX Mod X 1.8.1 <code>.amxx</code> binary runs on both AMX Mod X 1.8.1 and AMX Mod X 1.10
+      across HLDS 3.1.1.1, ReHLDS, and reHLDSWON.
+    </p>
+    <p>
+      Download: <a href="https://github.com/triple030/matchmaking_won2cs/releases">GitHub Releases (v0.8.1)</a> |
+      Source: <a href="https://github.com/triple030/matchmaking_won2cs">github.com/triple030/matchmaking_won2cs</a>
+    </p>
+
+    <hr>
+
+    <h2 id="screenshots">Screenshots</h2>
+
+    <div class="shots">
+      <div class="shot">
+        <a class="shot-link" href="screenshots/damage_report.webp" target="_blank">
+          <img src="screenshots/damage_report.webp" alt="Post-round damage report" width="1024" height="768">
+        </a>
+        <b>Post-round damage report</b>
+      </div>
+      <div class="shot">
+        <a class="shot-link" href="screenshots/match_live_demo.webp" target="_blank">
+          <img src="screenshots/match_live_demo.webp" alt="Live match and auto-demo" width="1024" height="768">
+        </a>
+        <b>Live match &amp; auto-demo</b>
+      </div>
+      <div class="shot">
+        <a class="shot-link" href="screenshots/warmup_mode_vote.webp" target="_blank">
+          <img src="screenshots/warmup_mode_vote.webp" alt="Mode vote (1v1 to 5v5)" width="1024" height="768">
+        </a>
+        <b>Mode vote (1v1 to 5v5)</b>
+      </div>
+      <div class="shot">
+        <a class="shot-link" href="screenshots/knife_vote_cbble.webp" target="_blank">
+          <img src="screenshots/knife_vote_cbble.webp" alt="Knife round vote" width="1024" height="768">
+        </a>
+        <b>Knife round vote</b>
+      </div>
+      <div class="shot">
+        <a class="shot-link" href="screenshots/bot_vote_knife.webp" target="_blank">
+          <img src="screenshots/bot_vote_knife.webp" alt="YaPB bot fill" width="1024" height="768">
+        </a>
+        <b>YaPB bot fill</b>
+      </div>
+      <div class="shot">
+        <a class="shot-link" href="screenshots/tactical_timeout.webp" target="_blank">
+          <img src="screenshots/tactical_timeout.webp" alt="Tactical timeout" width="1024" height="768">
+        </a>
+        <b>Tactical timeout</b>
+      </div>
+    </div>
+
+    <hr>
+
+    <h2 id="features">Features</h2>
+    <ul>
+      <li>Modes 1v1 to 5v5, map voting from <code>maps.txt</code>, optional knife round and side vote</li>
+      <li>MR12 / MR15 regulation (configurable via <code>mm_maxrounds</code> or <code>mr</code> vote in warmup) with MR3 overtimes</li>
+      <li>Side switch without round restart: scores and frags are kept while money and equipment reset for the new half</li>
+      <li>Tactical timeouts (30 s pause followed by a 20 s buy window), match cancel vote, and teammate votekick</li>
+      <li>Disconnected players can rejoin within 50 seconds into their slot and keep their money</li>
+      <li>Late joiners spectate a running match, or pick T or CT in bot matches to take over a bot slot</li>
+      <li>CS 1.6 bomb clock behaviour in CS 1.5 (round clock stops after bomb plant), automatically skipped on CS 1.6</li>
+      <li>Automatic client demo recording started on live and stopped on match end or cancel</li>
+      <li>FACEIT-style post-round damage report in chat</li>
+      <li>Optional YaPB 4.x bot fill, disconnect replacement, and bot commands</li>
+      <li>Match log with optional end-of-match K/D/ADR result screen (<code>mm_result_screen 1</code>)</li>
+      <li>Fun-map profile for <code>fy_*</code> and <code>aim_*</code> maps with 0 s freeze time</li>
+    </ul>
+
+    <hr>
+
+    <h2 id="compatibility">Compatibility</h2>
+    <p>
+      Requirements: HLDS 3.1.1.1, ReHLDS, or reHLDSWON, Metamod-r or Metamod-P (or <code>metamod-sdk10</code> for CS Beta 6.1),
+      AMX Mod X 1.8.1+ or 1.10 with modules <code>cstrike</code>, <code>csx</code>, <code>engine</code>, <code>fakemeta</code>, <code>fun</code>, <code>hamsandwich</code>,
+      and optional YaPB 4.x for <code>mm_yapb 1</code>.
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>CS version</th>
+            <th>Addon stack</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>CS 1.6</b></td>
+            <td>Metamod-r 1.3 + AMX Mod X 1.10 (or 1.8.1)</td>
+            <td>Native bomb clock auto-detected.</td>
+          </tr>
+          <tr>
+            <td><b>CS 1.5, CS 1.4</b></td>
+            <td>Metamod-r 1.3 + AMX Mod X 1.8.1</td>
+            <td>Stock Linux <code>cstrike_amxx_i386.so</code> crashes on <code>UseBotArgs</code>. Apply the 1-byte patch below or use <code>docker-rehldswon</code>.</td>
+          </tr>
+          <tr>
+            <td><b>CS 1.3, CS 1.1, CS 1.0, Beta 7.1</b></td>
+            <td>Metamod-r 1.3 + AMX Mod X 1.8.1 + <code>hamdata.ini</code> <code>base 0x88</code> + shifted-offset <code>cstrike</code></td>
+            <td>Player private-data offsets are shifted <code>-28</code> bytes vs CS 1.5/1.6. Missing <code>mp_buytime</code>, <code>mp_startmoney</code>, and <code>TextMsg</code> round events are handled automatically.</td>
+          </tr>
+          <tr>
+            <td><b>CS Beta 6.1</b></td>
+            <td>Half-Life 1.0.x.x engine (<code>hl10-mods</code>) + <code>metamod-sdk10</code> + <code>amxx61</code></td>
+            <td>Freeze clamp (<code>&lt;= 15 s</code>), whole-minute <code>mp_roundtime</code>, and <code>mp_chasecam</code> are handled automatically via <code>amx_layer61</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Bomb clock behaviour (CS 1.5 vs CS 1.6)</h3>
+    <p>
+      CS 1.5 reads <code>mp_roundtime</code> only at round start and a planted bomb does not stop the clock, so CTs win at 0:00 even with C4 planted.
+      With <code>mm_bomb_clock 1</code> on CS 1.5, the plugin sets a longer internal <code>mp_roundtime</code>, drives the visible round clock itself,
+      hides it on bomb plant with a flashing C4 icon, and triggers the round win check cleanly if time expires without a plant (requires one free server slot).
+      On CS 1.6 the engine stops the round clock natively and <code>mp_roundtime</code> is left untouched.
+    </p>
+
+    <hr>
+
+    <h2 id="install">Install</h2>
+    <ol>
+      <li>Copy <code>addons/amxmodx/plugins/matchmaking_won2cs.amxx</code> and <code>addons/amxmodx/configs/matchmaking_won2cs/</code> into your <code>cstrike/</code> directory. Writable <code>data/</code> and <code>logs/</code> directories are created on first load.</li>
+      <li>Add <code>matchmaking_won2cs.amxx</code> to <code>addons/amxmodx/configs/plugins.ini</code>.</li>
+      <li>Enable the required modules in <code>addons/amxmodx/configs/modules.ini</code>:</li>
+    </ol>
+    <pre>cstrike
+csx
+engine
+fakemeta
+fun
+hamsandwich</pre>
+    <p>
+      Optional: for bot matches (<code>mm_yapb 1</code>), install YaPB 4.x as a Metamod plugin.
+      The optional <code>yapb_amxx</code> module enables <code>a</code> / <code>b</code> bombsite calls and Radio "Follow me", and the plugin loads without it.
+    </p>
+
+    <h3>Compiling from source</h3>
+    <p>
+      Build with AMX Mod X 1.8.1 <code>amxxpc</code> inside <code>addons/amxmodx/scripting/</code> so one binary loads on both AMX Mod X 1.8.1 and 1.10 (no extra include files needed):
+    </p>
+    <pre>./amxxpc matchmaking_won2cs.sma -o../plugins/matchmaking_won2cs.amxx</pre>
+
+    <h3>CS 1.5 / 1.4 Linux <code>cstrike_amxx_i386.so</code> crash fix</h3>
+    <p>
+      Stock AMX Mod X 1.8.1.3746 <code>cstrike_amxx_i386.so</code> crashes on CS 1.5 and CS 1.4 Linux in its <code>UseBotArgs</code> detour.
+      <code>docker-rehldswon</code> applies this fix automatically. On bare-metal Linux servers, verify the stock SHA256 and patch 1 byte (<code>0xC3</code>) at offset <code>0x8720</code> from <code>cstrike/</code>:
+    </p>
+    <pre>python3 -c '
+with open("addons/amxmodx/modules/cstrike_amxx_i386.so", "r+b") as f:
+    f.seek(0x8720)
+    f.write(b"\xc3")
+'</pre>
+    <p class="hashes">
+      Pre-patch SHA256: <code>688509cbfebbf5ad42f6e07e69aad945a9abc58af3c7f97ba50c13c3db01b452</code><br>
+      Post-patch SHA256: <code>c2fa58fbb8a57063874a85aa75982e4751ab38433601da30a61896ebfbfff4fd</code>
+    </p>
+
+    <hr>
+
+    <h2 id="commands">Commands</h2>
+
+    <h3>Player chat commands</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Command</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>rdy</code></td><td>Toggle ready status during warmup</td></tr>
+          <tr><td><code>mode</code></td><td>Start match mode vote (1v1 to 5v5)</td></tr>
+          <tr><td><code>mr</code></td><td>Vote match length (MR12 / MR15)</td></tr>
+          <tr><td><code>votemap</code></td><td>Start map vote from <code>maps.txt</code></td></tr>
+          <tr><td><code>vote</code> / <code>/vote</code></td><td>Reopen active vote menu</td></tr>
+          <tr><td><code>timeout</code></td><td>Call tactical timeout vote for your team</td></tr>
+          <tr><td><code>cancel</code> / <code>cancelvote</code></td><td>Start match cancel vote back to warmup</td></tr>
+          <tr><td><code>votekick [name]</code></td><td>Vote to kick a teammate</td></tr>
+          <tr><td><code>spec</code></td><td>Move to spectator</td></tr>
+          <tr><td><code>bots</code></td><td>Toggle YaPB bot fill during warmup (<code>mm_yapb 1</code>)</td></tr>
+          <tr><td><code>mmdebug</code></td><td>Toggle debug logging (admin flag <code>h</code>)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>With <code>mm_chat_vote 1</code> (default), players can also vote in chat with <code>1</code>-<code>9</code>, <code>0</code> to abstain, or <code>yes</code> / <code>no</code>.</p>
+
+    <h3>Bot match chat commands</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Command</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>a</code> / <code>b</code></td><td>Direct bots to bombsite A or B (requires <code>yapb_amxx</code>)</td></tr>
+          <tr><td><code>eco</code></td><td>Call an eco round for team bots</td></tr>
+          <tr><td><code>drop [weapon]</code></td><td>Ask a teammate bot to drop a weapon</td></tr>
+          <tr><td><code>drop bomb</code></td><td>Ask the bomb-carrying bot to drop C4</td></tr>
+          <tr><td><code>botskill [0-4]</code></td><td>Set YaPB difficulty level</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Radio "Follow me" makes all team bots follow you when <code>yapb_amxx</code> is loaded.</p>
+
+    <h3>Admin console commands</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Command</th>
+            <th>Flag</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>amx_mm_team</code></td><td><code>h</code></td><td>Assign or adjust player team slots</td></tr>
+          <tr><td><code>amx_mm_clearteams</code></td><td><code>h</code></td><td>Clear locked match rosters</td></tr>
+          <tr><td><code>amx_mm_status</code></td><td><code>h</code></td><td>Print current match state and rosters</td></tr>
+          <tr><td><code>amx_mm_next</code></td><td><code>h</code></td><td>Advance to the next phase</td></tr>
+          <tr><td><code>amx_mm_sites</code></td><td><code>h</code></td><td>Inspect or configure bombsite coordinates</td></tr>
+          <tr><td><code>amx_mm_debug</code></td><td><code>h</code></td><td>Toggle debug output</td></tr>
+          <tr><td><code>amx_mm_endround</code></td><td><code>l</code></td><td>Force-end the current round</td></tr>
+          <tr><td><code>amx_mm_selftest</code></td><td><code>l</code></td><td>Run plugin self-test checks</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Uses AMX Mod X access flags from <code>users.ini</code>. Server console and rcon can run all commands.</p>
+
+    <hr>
+
+    <h2 id="config">Configuration</h2>
+    <p>
+      Settings live in <code>addons/amxmodx/configs/matchmaking_won2cs/matchmaking_won2cs.cfg</code>.
+      Per-phase game CVars live in <code>addons/amxmodx/configs/matchmaking_won2cs/profiles/</code>.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>CVar</th>
+            <th>Default</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>mm_maxrounds</code></td><td><code>24</code></td><td>Regulation rounds per match (24 = MR12, 30 = MR15)</td></tr>
+          <tr><td><code>mm_ready_seconds</code></td><td><code>120</code></td><td>Warmup ready window before unready players are handled</td></tr>
+          <tr><td><code>mm_timeout_seconds</code></td><td><code>30</code></td><td>Tactical timeout pause duration before the 20 s buy window</td></tr>
+          <tr><td><code>mm_timeouts_per_team</code></td><td><code>3</code></td><td>Tactical timeouts available per team</td></tr>
+          <tr><td><code>mm_warmup_money</code></td><td><code>16000</code></td><td>Player money during warmup</td></tr>
+          <tr><td><code>mm_overtime_money</code></td><td><code>10000</code></td><td>Starting money for each MR3 overtime half</td></tr>
+          <tr><td><code>mm_damage_report</code></td><td><code>1</code></td><td>Post-round damage report in chat</td></tr>
+          <tr><td><code>mm_chat_vote</code></td><td><code>1</code></td><td>Allow chat voting (<code>1</code>-<code>9</code>, <code>0</code>, <code>yes</code> / <code>no</code>)</td></tr>
+          <tr><td><code>mm_vote_cooldown</code></td><td><code>15</code></td><td>Cooldown in seconds between votes</td></tr>
+          <tr><td><code>mm_map_tie_policy</code></td><td><code>current</code></td><td>Map vote tie behaviour</td></tr>
+          <tr><td><code>mm_map_no_vote_policy</code></td><td><code>current</code></td><td>Map vote behaviour when nobody votes</td></tr>
+          <tr><td><code>mm_roster_restore</code></td><td><code>1</code></td><td>Restore disconnected player slot and money within 50 s</td></tr>
+          <tr><td><code>mm_result_screen</code></td><td><code>0</code></td><td>Show end-of-match K/D/ADR result screen</td></tr>
+          <tr><td><code>mm_bomb_clock</code></td><td><code>1</code></td><td>CS 1.6 bomb clock behaviour in CS 1.5 (auto-skipped on CS 1.6)</td></tr>
+          <tr><td><code>mm_bomb_icon</code></td><td><code>1</code></td><td>Show flashing C4 icon while bomb clock is active on CS 1.5</td></tr>
+          <tr><td><code>mm_yapb</code></td><td><code>0</code></td><td>Enable YaPB 4.x bot fill and disconnect replacement</td></tr>
+          <tr><td><code>mm_yapb_difficulty</code></td><td><code>1</code></td><td>Default YaPB difficulty (<code>0</code>-<code>4</code>)</td></tr>
+          <tr><td><code>mm_yapb_adaptive</code></td><td><code>1</code></td><td>Adjust YaPB skill automatically during bot matches</td></tr>
+          <tr><td><code>mm_hltv_ip</code></td><td><code>""</code></td><td>HLTV proxy IP excluded from player slot checks</td></tr>
+          <tr><td><code>mm_client_rates</code></td><td><code>0</code></td><td>Enforce client network rate settings</td></tr>
+          <tr><td><code>mm_client_timeout_seconds</code></td><td><code>300</code></td><td>Client idle timeout threshold in seconds</td></tr>
+          <tr><td><code>mm_ready_hud</code></td><td><code>0</code></td><td>Toggle persistent ready list HUD</td></tr>
+          <tr><td><code>mm_ready_scoreboard</code></td><td><code>0</code></td><td>Show ready status on the scoreboard</td></tr>
+          <tr><td><code>mm_warmup_restart</code></td><td><code>0</code></td><td>Restart round when returning to warmup</td></tr>
+          <tr><td><code>mm_test_mode</code></td><td><code>0</code></td><td>Enable test mode overrides</td></tr>
+          <tr><td><code>mm_debug</code></td><td><code>0</code></td><td>Enable verbose debug logging</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <hr>
+
+    <p class="footer">
+      matchmaking_won2cs by triple | GPL-3.0 |
+      <a href="https://github.com/triple030/matchmaking_won2cs">GitHub</a> |
+      <a href="https://github.com/triple030/matchmaking_won2cs/releases">Releases</a> |
+      <a href="https://github.com/triple030/matchmaking_won2cs/blob/main/CHANGELOG.txt">Changelog</a> |
+      <a href="#top">Top</a>
+    </p>
+  </div>
+
+  <div class="viewer" id="viewer" hidden>
+    <div class="viewer-box">
+      <div class="viewer-bar">
+        <span id="v-cap"></span>
+        <span>
+          <a href="#" id="v-prev">Prev</a> |
+          <a href="#" id="v-next">Next</a> |
+          <a href="#" id="v-close">Close</a>
+        </span>
+      </div>
+      <img id="v-img" src="" alt="">
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

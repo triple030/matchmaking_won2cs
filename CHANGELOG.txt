@@ -1,0 +1,63 @@
+matchmaking_won2cs - Changelog
+==============================
+
+0.8.1 (2026-12-18)
+------------------
+- Add warmup mr vote (MR12 / MR15) to switch regulation length between 24 and 30 rounds across map changes, synced with mm_maxrounds.
+- Add runtime compatibility for CS 1.4, CS 1.3, CS 1.1, CS 1.0, CS Beta 7.1, and CS Beta 6.1 in the same source and single AMX Mod X 1.8.1-compiled .amxx binary.
+- Make version-dependent cvars optional via cvar_exists() in ApplyProfile() and manage mp_chasecam when mp_forcecamera is absent or layer61 is active.
+- Auto-detect missing mp_buytime and enforce software buy windows via g_buyUntil.
+- Auto-detect missing mp_startmoney and apply phase start money after restarts.
+- Add CS Beta 7.1 / CS 1.0 TextMsg round/win/bomb/restart handling, cs71_round_start() forward support, mp_timelimit 9999, freeze clamp (<= 15 s), and whole-minute mp_roundtime handling.
+- Use cs_set_user_bpammo on side switch, clear fire buttons in OnPlayerPreThinkPost for SDK10, and keep yb_csdm_mode 3 enforced for YaPB matches.
+- Fix vote menu keys after a team menu was closed without a choice: the menuselect guard blocked the key in a live match ("you play on the T side") or quietly killed the voter on key 6 in warmup.
+- Fix "/vote" reopening the mode menu being counted as an abstain (AMXX closes the old menu with MENU_EXIT).
+- Fix the Round_Draw and Target_Bombed log hooks (wrong argument counts, they never fired) and clear the round winner at every freeze start, so a round that ends inside the freeze time (Game Commencing) no longer scores the previous winner again.
+- Fix the money of players who reconnect after a halftime / overtime side switch (old half's money) or after the knife round ($0), also for a bot that takes such a slot and for parked bot eco money.
+- Fix an armed timeout together with a side switch: a vote that passes between the rounds keeps the longer switch freeze, and the timeout HUD no longer starts during the switch countdown.
+- Fix the freeze countdown on the round clock in a side-switch round (it ran 6 s short after the switch).
+- Fix the match not starting when a surplus player leaves a full and ready server.
+- Fix a mode vote that ends in the post-match phase staying queued until the end of the next match.
+- Fix amx_mm_next leaving the live roster, the pending return task and the result screen freeze behind.
+- Keep the knife in the hands of the bomb carrier during the knife round (CS 1.5 keeps the C4 through strip_user_weapons).
+- Reset the adaptive bot skill after a cancel vote, the side-switch buy-time flag when a match ends early, and bot / kick votes and the demo flag when a slot is reused. Keep cached player names current after a rename in warmup. Block a mode vote while a kick vote runs. End the match even if the postmatch profile fails. Never pass map-vote menu keys on to the game.
+- matchmaking_won2cs.cfg: correct the timeout start conditions (immediate start only on CS 1.5 and older with a bomb or hostage objective) and the player identification text (auth ID first, IP fallback).
+- Run the ready check 0.1 s after a team change instead of inside the TeamInfo message hook. A surplus player going to spectator on a full and ready server started the knife vote from inside the hook, and the quiet warmup death before that vote made the game send messages while AMXX still held the TeamInfo (corrupted messages, possible server crash).
+- Fix the damage report after a round that was lost on time: all survivors of the losing side were listed with 0 hp.
+- Fix the knife round deleting the armoury_entity weapons of the map for the rest of the map (fun maps had no weapons on the ground in the match after a knife round). They stay in place and only cannot be picked up during the knife round.
+- Fix a bot match race: a player who came back in the seconds between the bot request for his slot and the arrival of that bot shared his roster entry with the bot (one extra player). The surplus bot is removed again.
+- Bot match: a player who takes over the bot in the slot of a voted-out player gets the normal reconnect time when he drops (the slot was still marked as voted out and went to a bot at once).
+- Fix the damage report on maps without freeze time (fun maps): damage dealt in the first 2 s of a round was missing from the report of that round.
+- Fix mm_ready_scoreboard 1: the periodic scoreboard refresh removed the ready markers again.
+- README.md: correct the side switch description (score and frags are kept, money and equipment are reset).
+- Fix fill bots in bot matches being moved to spectator before AssignFillBot assigns their roster entry.
+- Fix stale team-menu state in CmdMenuSelect (warmup picks, unbound vote keys, and slot reuse) and cancel pending per-player tasks on disconnect.
+- Fix duplicate and pre-swap round-start announcements during halftime / overtime side switches, and defer immediate timeouts that pass during the side-switch countdown.
+- Fix ADR stopping at 100 damage per enemy on fun maps when mm_damage_report is 0.
+- Restrict solo 1v1 auto-start to explicit rdy commands (preventing accidental solo starts on disconnect/spectate, including AMX Mod X 1.10 client_disconnected), wait for active mode/bot votes before opening the knife vote, avoid orphaned caller menus on instant bot/kick votes, clear kick/bot/postmatch vote state on match end/abort/cancel/empty server, and sanitize all unsafe characters in demo filenames.
+- Require full teams in AllReady() by default (solo 1v1 only via explicit StartMatch), so a 1v1 opponent leaving during the knife vote or knife countdown cancels cleanly and a lone player's ready timer still expires.
+
+0.8.0 (2026-12-17)
+------------------
+- Full CS 1.6 + AMX Mod X 1.10 + reHLDSWON compatibility while preserving CS 1.5 and AMX Mod X 1.8.1 support.
+- Auto-detect CS 1.6 so mm_bomb_clock does not extend mp_roundtime when the engine stops the clock natively.
+- Fix HLTV event double-firing HandleFreezeStart during ready restarts on CS 1.6.
+- Fix CS 1.6 VGUI jointeam (1/2/5/6) bot takeover and warmup spectate.
+- Preserve C4 (and cs_set_user_plant) across strip_user_weapons on CS 1.6.
+- Add CSW_FAMAS, CSW_GALIL, tactical shield save/restore, and CS 1.6 direct buy alias blocking in knife round (plus CS_OnBuyAttempt on AMXX 1.8.3+).
+- Fix CS 1.6 cvar clamps (warmup mp_roundtime 9, mp_buytime minimum 0.25) and remove hardcoded sv_lan check.
+- Update PlayerKey to prefer stable auth IDs with IP fallback for legacy WON/LAN.
+- Add mm_maxrounds, mm_chat_vote fallback, NoBotsUnlessBotMode guard, side-switch model fix, and MAX_MAPS 256.
+- Replace deprecated read_file/write_file calls with fopen/fgets/fputs/fclose and support client_disconnected().
+
+0.7.2 (2026-11-06)
+------------------
+- Fun maps (map name fy_* or aim_*): live rounds (match + overtime) start without freeze time,
+  you can shoot right away. Set in the new profiles/funmap.cfg (mp_freezetime, default 0).
+  Knife round, side vote and tactical timeouts work as before.
+- Score line at round start stays visible for at least 5 seconds (also without freeze time).
+- Map pool: fy_poolday renamed to fy_pool_day (the common name of the same map).
+
+0.7.1 and older
+---------------
+See the forum post / README for the feature list.
